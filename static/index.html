@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Content Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>" />
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">✦</div>
+    <div>
+      <h1>AI Content Studio</h1>
+      <p>Creator suite · 11 real modes · Groq powered</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="statusPill" class="pill pill-off">● Not configured</span>
+    <button id="settingsBtn" class="btn ghost">⚙ Settings</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- Mode cards -->
+  <section class="modes panel">
+    <h2>Modes</h2>
+    <p class="hint">Pick a format. Each uses its own tailored prompt.</p>
+    <div id="modeGrid" class="mode-grid"></div>
+  </section>
+
+  <!-- Editor -->
+  <section class="editor panel">
+    <div class="editor-head">
+      <div>
+        <h2 id="activeModeLabel">Blog Post</h2>
+        <p id="activeModeDesc" class="hint"></p>
+      </div>
+      <span id="genState" class="state"></span>
+    </div>
+
+    <label class="field-label" for="topicInput">Topic / input <span class="muted">(<span id="charCount">0</span>/3000)</span></label>
+    <textarea id="topicInput" rows="5" maxlength="3000" placeholder="e.g. 5 morning habits for deep focus — audience: remote workers… (paste text to rewrite / summarize too)"></textarea>
+
+    <div class="controls">
+      <div class="control">
+        <label for="toneSel">Tone</label>
+        <select id="toneSel">
+          <option>Professional</option>
+          <option>Casual</option>
+          <option>Funny</option>
+          <option>Bold</option>
+          <option>Friendly</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="lengthSel">Length</label>
+        <select id="lengthSel">
+          <option>Short</option>
+          <option selected>Medium</option>
+          <option>Long</option>
+        </select>
+      </div>
+      <div class="control grow">
+        <label for="extraInput">Extra (optional)</label>
+        <input id="extraInput" type="text" maxlength="500" placeholder="e.g. include CTA, audience: founders" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="generateBtn" class="btn primary">✨ Generate</button>
+      <button id="regenBtn" class="btn">↻ Regenerate</button>
+      <button id="clearBtn" class="btn ghost">Clear</button>
+    </div>
+    <div id="errorBox" class="error" hidden></div>
+
+    <label class="field-label" for="resultArea">Result <span class="muted">(editable)</span></label>
+    <textarea id="resultArea" rows="14" placeholder="Your generated content appears here — edit freely, then copy."></textarea>
+
+    <div class="btn-row">
+      <button id="copyBtn" class="btn">⧉ Copy</button>
+      <span id="copyMsg" class="muted"></span>
+    </div>
+  </section>
+
+  <!-- History -->
+  <aside class="history panel">
+    <div class="hist-head">
+      <h2>Session history</h2>
+      <button id="clearHistBtn" class="btn ghost small">Clear</button>
+    </div>
+    <p class="hint">Click an item to reload it.</p>
+    <ul id="historyList" class="hist-list"></ul>
+  </aside>
+</main>
+
+<!-- Settings modal -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <h2>Settings</h2>
+    <p class="hint">Key is kept in server memory for this session only. Falls back to <code>GROQ_API_KEY</code> in <code>.env</code>.</p>
+    <label class="field-label" for="keyInput">Groq API key</label>
+    <input id="keyInput" type="password" placeholder="gsk_…" autocomplete="off" />
+    <div id="keyMsg" class="hint"></div>
+    <div class="btn-row">
+      <button id="saveKeyBtn" class="btn primary">Verify &amp; Save</button>
+      <button id="removeKeyBtn" class="btn">Remove</button>
+      <button id="closeModalBtn" class="btn ghost">Close</button>
+    </div>
+    <p class="hint">Verify calls Groq <code>models.list</code> — no generation cost.</p>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
