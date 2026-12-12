@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rainstorm at One Millimeter</title>
+<style>
+  :root {
+    --ink: #eaf6ec;
+    --dim: #9fbfa8;
+    --glass: rgba(8, 18, 12, 0.46);
+    --edge: rgba(255, 255, 255, 0.16);
+    --hot: #ffd98a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a140e; }
+  body { font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+  #hud {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    padding: 0 12px calc(14px + env(safe-area-inset-bottom));
+    pointer-events: none; z-index: 10;
+    transition: opacity .35s ease;
+  }
+  #hud .row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; pointer-events: auto; }
+  .chip, button {
+    font: 500 11px/1 ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: .05em; color: var(--ink);
+    background: var(--glass); border: 1px solid var(--edge);
+    border-radius: 999px; padding: 8px 13px;
+    backdrop-filter: blur(10px) saturate(1.3); -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    cursor: pointer; user-select: none; white-space: nowrap;
+    transition: background .18s, border-color .18s, color .18s, transform .12s;
+  }
+  button:hover { background: rgba(30, 52, 38, 0.6); border-color: rgba(255,255,255,.34); }
+  button:active { transform: scale(.96); }
+  button.on { background: rgba(255, 224, 158, 0.16); border-color: rgba(255, 224, 158, .55); color: var(--hot); }
+  button.preset.on { background: rgba(150, 255, 190, .14); border-color: rgba(150,255,190,.5); color: #b9ffd4; }
+  .seg { display: flex; gap: 4px; padding: 3px; background: var(--glass); border: 1px solid var(--edge);
+         border-radius: 999px; backdrop-filter: blur(10px); }
+  .seg button { border: none; background: transparent; padding: 6px 11px; }
+  .seg button.on { background: rgba(255, 224, 158, 0.18); }
+
+  .phase-chip { display: flex; align-items: center; gap: 11px; padding: 7px 15px; min-width: 330px; }
+  #phaseName { font-size: 10px; text-transform: uppercase; letter-spacing: .16em; color: var(--dim); min-width: 128px; }
+  #phaseName b { color: var(--hot); font-weight: 600; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; flex: 1; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, #6fae7f, #d9e8dc 45%, #ffd98a 62%, #9fd7ff 80%, #5f8f70);
+    outline: none; cursor: ew-resize;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+    background: #fff; border: 2px solid rgba(0,0,0,.35); box-shadow: 0 0 8px rgba(255,255,255,.7);
+  }
+  input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 2px solid rgba(0,0,0,.35); }
+
+  #hint {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(234,246,236,.78);
+    background: rgba(6,14,9,.4); border: 1px solid rgba(255,255,255,.1);
+    padding: 7px 16px; border-radius: 999px; backdrop-filter: blur(8px);
+    z-index: 10; pointer-events: none; transition: opacity 1.2s ease; white-space: nowrap;
+  }
+  #hint.gone { opacity: 0; }
+
+  #photoHint {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.55);
+    z-index: 10; pointer-events: none; opacity: 0; transition: opacity .4s;
+  }
+  body.photo #hud, body.photo #hint { opacity: 0; pointer-events: none; }
+  body.photo #photoHint { opacity: 1; }
+
+  #vignette-ui {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    box-shadow: inset 0 0 140px rgba(0,0,0,.35);
+  }
+  #loading {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: #0a140e; color: #9fbfa8; font-size: 11px; letter-spacing: .3em; text-transform: uppercase;
+    z-index: 50; transition: opacity .8s; pointer-events: none;
+  }
+  #loading.gone { opacity: 0; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette-ui"></div>
+<div id="loading">entering the garden</div>
+
+<div id="hint">click to look &nbsp;·&nbsp; WASD walk &nbsp;·&nbsp; F flight (space / C to climb) &nbsp;·&nbsp; R reset &nbsp;·&nbsp; 1–7 shots &nbsp;·&nbsp; P photo &nbsp;·&nbsp; wheel focuses</div>
+
+<div id="hud">
+  <div class="row">
+    <div class="chip phase-chip">
+      <span id="phaseName">storm · <b>steady bombardment</b></span>
+      <input id="phase" type="range" min="0" max="1000" value="120" aria-label="storm phase">
+    </div>
+  </div>
+  <div class="row" id="presets">
+    <button class="preset on" data-p="0">1 · plateau</button>
+    <button class="preset" data-p="1">2 · nose-to-drop</button>
+    <button class="preset" data-p="2">3 · crown splash</button>
+    <button class="preset" data-p="3">4 · dew necklace</button>
+    <button class="preset" data-p="4">5 · petal pavilion</button>
+    <button class="preset" data-p="5">6 · puddle sea</button>
+    <button class="preset" data-p="6">7 · sun break</button>
+  </div>
+  <div class="row">
+    <div class="seg">
+      <button id="tMacro" class="on">macro ·⅒×</button>
+      <button id="tNorm">real time</button>
+    </div>
+    <button id="tBugs" class="on">creatures</button>
+    <button id="tPhoto">photo</button>
+    <div class="seg" id="qual">
+      <button data-q="high" class="on">high</button>
+      <button data-q="medium">medium</button>
+      <button data-q="low">low</button>
+    </div>
+  </div>
+</div>
+
+<div id="photoHint">photo mode — click to focus · press P to exit</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

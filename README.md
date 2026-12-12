@@ -33,3 +33,15 @@ Open http://localhost:8007
 pip install -r requirements-test.txt
 pytest -q
 ```
+
+## Also here: `garden/`
+
+**Rainstorm at One Millimeter** — a self-contained Three.js experience (vendored three r0.187,
+fully procedural, no build step): stand ant-high on a leaf while exercise-ball raindrops
+detonate into crystal crowns, glass domes roll and merge, and a furred bumblebee thunders
+over the grass canyon. See [`garden/README.md`](garden/README.md).
+
+```bash
+python3 -m http.server 8123 --directory garden   # → http://localhost:8123
+node garden/scripts/smoke.mjs                    # headless world + simulation check
+```
